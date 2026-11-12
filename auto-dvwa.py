@@ -11,6 +11,8 @@ explicit permission to test.
 """
 
 import argparse
+import re
+import requests
 import sys
 import time
 
@@ -83,7 +85,19 @@ def section(title):
 
 def login(url, username, password):
     """Log into DVWA and return a session."""
-    pass
+    s = requests.Session()
+
+    html = s.get(f"{url}/login.php").text
+    token = re.search(r"user_token['\"]\s+value=['\"]([^'\"]+)", html).group(1)
+
+    s.post(f"{url}/login.php", data={
+        "username": username,
+        "password": password,
+        "Login": "Login",
+        "user_token": token,
+    })
+
+    return s
 
 
 def set_security(session, url, level):
@@ -208,8 +222,8 @@ def main():
             print(f"    {name}")
         sys.exit(0)
 
-    if not all([args.url, args.username, args.password]):
-        error("--url, --username and --password are required.")
+    if not args.url:
+        error("--url is required.")
         sys.exit(1)
 
     section("Target")
