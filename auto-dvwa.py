@@ -190,71 +190,71 @@ def brute_force(session, url, level, username, password):
 
 
 def command_injection(session, url):
-    pass
+    return False
 
 
 def csrf(session, url):
-    pass
+    return False
 
 
 def file_inclusion(session, url):
-    pass
+    return False
 
 
 def file_upload(session, url):
-    pass
+    return False
 
 
 def insecure_captcha(session, url):
-    pass
+    return False
 
 
 def sqli(session, url):
-    pass
+    return False
 
 
 def sqli_blind(session, url):
-    pass
+    return False
 
 
 def weak_session_ids(session, url):
-    pass
+    return False
 
 
 def xss_dom(session, url):
-    pass
+    return False
 
 
 def xss_reflected(session, url):
-    pass
+    return False
 
 
 def xss_stored(session, url):
-    pass
+    return False
 
 
 def csp_bypass(session, url):
-    pass
+    return False
 
 
 def javascript_attacks(session, url):
-    pass
+    return False
 
 
 def authorisation_bypass(session, url):
-    pass
+    return False
 
 
 def open_redirect(session, url):
-    pass
+    return False
 
 
 def cryptography(session, url):
-    pass
+    return False
 
 
 def api(session, url):
-    pass
+    return False
 
 
 MODULES = {
@@ -347,7 +347,7 @@ def main():
             else:
                 results[name] = ("OK", elapsed)
                 pretty_print.success(f"[{name}] finished ({elapsed:.2f}s)")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             elapsed = time.time() - start
             results[name] = ("FAILED", elapsed)
             pretty_print.error(f"[{name}] failed: {exc}")
