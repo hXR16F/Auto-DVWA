@@ -12,41 +12,42 @@ explicit permission to test.
 
 import argparse
 import re
-import requests
 import sys
 import time
+from shutil import get_terminal_size
+
+import requests
 
 
 class Color:
-    # Styles
     RESET = "\033[0m"
     BOLD = "\033[1m"
     DIM = "\033[2m"
-
-    # FG
-    BLACK = "\033[30m"
     RED = "\033[31m"
     GREEN = "\033[32m"
     YELLOW = "\033[33m"
     BLUE = "\033[34m"
-    MAGENTA = "\033[35m"
     CYAN = "\033[36m"
-    WHITE = "\033[37m"
 
-    # Bright FG
-    BRIGHT_BLACK = "\033[90m"
-    BRIGHT_RED = "\033[91m"
-    BRIGHT_GREEN = "\033[92m"
-    BRIGHT_YELLOW = "\033[93m"
-    BRIGHT_BLUE = "\033[94m"
-    BRIGHT_MAGENTA = "\033[95m"
-    BRIGHT_CYAN = "\033[96m"
-    BRIGHT_WHITE = "\033[97m"
+
+MAX_WIDTH = 80
+
+BANNER_ART = r"""
+▄████▄ ▄▄ ▄▄ ▄▄▄▄▄▄ ▄▄▄      ████▄  ██  ██ ██     ██ ▄████▄
+██▄▄██ ██ ██   ██  ██▀██ ▄▄▄ ██  ██ ██▄▄██ ██ ▄█▄ ██ ██▄▄██
+██  ██ ▀███▀   ██  ▀███▀     ████▀   ▀██▀   ▀██▀██▀  ██  ██
+"""
+
+TAGLINE = "Automated DVWA Exploitation Toolkit"
 
 
 class PrettyPrint:
     def __init__(self, color=None):
         self.color = sys.stdout.isatty() if color is None else color
+
+    @staticmethod
+    def _width():
+        return min(get_terminal_size().columns, MAX_WIDTH)
 
     def _c(self, color, text):
         return f"{color}{text}{Color.RESET}" if self.color else text
@@ -67,33 +68,39 @@ class PrettyPrint:
         print(f"{self._c(Color.CYAN, '[➜]')} {msg}")
 
     def section(self, title):
-        line = "─" * 60
+        line = "─" * self._width()
         print(self._c(Color.BOLD + Color.CYAN, f"\n{line}\n {title}\n{line}"))
+
+    def banner(self):
+        width = self._width()
+        art = BANNER_ART.strip("\n").splitlines()
+        art_width = max(len(line) for line in art)
+
+        if width < art_width:
+            print(self._c(Color.GREEN + Color.BOLD, "DVWA Toolkit".center(width)))
+            return
+
+        pad = " " * ((width - art_width) // 2)
+
+        print()
+        for line in art:
+            print(self._c(Color.GREEN + Color.BOLD, pad + line))
+        print()
+        print(self._c(Color.DIM, TAGLINE.center(width)))
+        print()
 
 
 def _init_terminal():
     """Make unicode glyphs work on Windows consoles."""
     for stream in (sys.stdout, sys.stderr):
         try:
-            stream.reconfigure(encoding="utf-8")   # type: ignore[attr-defined]
+            stream.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
         except (AttributeError, ValueError):
             pass
 
 
 _init_terminal()
 pretty_print = PrettyPrint()
-
-BANNER = rf"""{Color.GREEN}{Color.BOLD}
-▄████▄ ▄▄ ▄▄ ▄▄▄▄▄▄ ▄▄▄      ████▄  ██  ██ ██     ██ ▄████▄
-██▄▄██ ██ ██   ██  ██▀██ ▄▄▄ ██  ██ ██▄▄██ ██ ▄█▄ ██ ██▄▄██
-██  ██ ▀███▀   ██  ▀███▀     ████▀   ▀██▀   ▀██▀██▀  ██  ██
-
-
-{Color.RESET}{Color.DIM}          Automated DVWA Exploitation Toolkit{Color.RESET}
-"""
-
-def banner():
-    print(BANNER)
 
 
 def normalize_url(url):
@@ -260,7 +267,7 @@ def main():
     parser.add_argument("--list-modules", action="store_true", help="List modules and exit")
     args = parser.parse_args()
 
-    banner()
+    pretty_print.banner()
 
     if args.list_modules:
         pretty_print.section("Available Modules")
