@@ -30,26 +30,26 @@ From this project perspective – **Auto-DVWA automates the process of pwning ev
 
 ### Module Coverage
 
-| Module | Low | Medium | High |
-|:--|:--:|:--:|:--:|
-| Brute Force | [ ] | [ ] | [ ] |
-| Command Injection | [ ] | [ ] | [ ] |
-| CSRF | [ ] | [ ] | [ ] |
-| File Inclusion | [ ] | [ ] | [ ] |
-| File Upload | [ ] | [ ] | [ ] |
-| Insecure CAPTCHA | [ ] | [ ] | [ ] |
-| SQL Injection | [ ] | [ ] | [ ] |
-| SQL Injection (Blind) | [ ] | [ ] | [ ] |
-| Weak Session IDs | [ ] | [ ] | [ ] |
-| XSS (DOM) | [ ] | [ ] | [ ] |
-| XSS (Reflected) | [ ] | [ ] | [ ] |
-| XSS (Stored) | [ ] | [ ] | [ ] |
-| CSP Bypass | [ ] | [ ] | [ ] |
-| JavaScript Attacks | [ ] | [ ] | [ ] |
-| Authorisation Bypass | [ ] | [ ] | [ ] |
-| Open HTTP Redirect | [ ] | [ ] | [ ] |
-| Cryptography | [ ] | [ ] | [ ] |
-| API | [ ] | [ ] | [ ] |
+| Module | Low | Medium | High | Impossible |
+|:--|:--:|:--:|:--:|:--:|
+| Brute Force | [x] | [x] | [x] | [x] |
+| Command Injection | [ ] | [ ] | [ ] | [ ] |
+| CSRF | [ ] | [ ] | [ ] | [ ] |
+| File Inclusion | [ ] | [ ] | [ ] | [ ] |
+| File Upload | [ ] | [ ] | [ ] | [ ] |
+| Insecure CAPTCHA | [ ] | [ ] | [ ] | [ ] |
+| SQL Injection | [ ] | [ ] | [ ] | [ ] |
+| SQL Injection (Blind) | [ ] | [ ] | [ ] | [ ] |
+| Weak Session IDs | [ ] | [ ] | [ ] | [ ] |
+| XSS (DOM) | [ ] | [ ] | [ ] | [ ] |
+| XSS (Reflected) | [ ] | [ ] | [ ] | [ ] |
+| XSS (Stored) | [ ] | [ ] | [ ] | [ ] |
+| CSP Bypass | [ ] | [ ] | [ ] | [ ] |
+| JavaScript Attacks | [ ] | [ ] | [ ] | [ ] |
+| Authorisation Bypass | [ ] | [ ] | [ ] | [ ] |
+| Open HTTP Redirect | [ ] | [ ] | [ ] | [ ] |
+| Cryptography | [ ] | [ ] | [ ] | [ ] |
+| API | [ ] | [ ] | [ ] | [ ] |
 
 ## Requirements
 
@@ -97,7 +97,7 @@ python auto_dvwa.py --url http://127.0.0.1:8080 --modules sqli,xss_reflected,csr
 |------|-------------|
 | `--url` | Base URL of the DVWA instance (required) |
 | `--username` / `--password` | DVWA login credentials (default: `admin` / `password`) |
-| `--security` | Security level: `low`, `medium`, `high` (default: `low`) |
+| `--security` | Security level: `low`, `medium`, `high`, `impossible` (default: `low`) |
 | `--modules` | Comma-separated list of modules to run (e.g. `sqli,xss_reflected,csrf`). Omit to run all modules. |
 | `--list-modules` | List all available module names and exit |
 

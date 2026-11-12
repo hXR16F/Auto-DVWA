@@ -33,6 +33,7 @@ class Color:
 MAX_WIDTH = 80
 
 BANNER_ART = r"""
+
 ▄████▄ ▄▄ ▄▄ ▄▄▄▄▄▄ ▄▄▄      ████▄  ██  ██ ██     ██ ▄████▄
 ██▄▄██ ██ ██   ██  ██▀██ ▄▄▄ ██  ██ ██▄▄██ ██ ▄█▄ ██ ██▄▄██
 ██  ██ ▀███▀   ██  ▀███▀     ████▀   ▀██▀   ▀██▀██▀  ██  ██
@@ -108,13 +109,15 @@ def normalize_url(url):
     return url.replace("://localhost", "://127.0.0.1").rstrip("/")
 
 
-def get_csrf_token(session, url, page):
+def get_csrf_token(session, url, page, optional=False):
     """Fetch page and return its CSRF user_token."""
     html = session.get(f"{url}/{page}").text
     m = re.search(
         r"name=['\"]user_token['\"]\s+value=['\"]([^'\"]+)['\"]", html
     )
     if not m:
+        if optional:
+            return None
         raise RuntimeError(f"No user_token found on {page} (not logged in?)")
     return m.group(1)
 
@@ -142,7 +145,7 @@ def login(url, username, password):
 
 
 def set_security(session, url, level):
-    """Set DVWA's security level: low | medium | high."""
+    """Set DVWA's security level."""
     s = session
 
     r = s.post(f"{url}/security.php", data={
@@ -158,8 +161,32 @@ def set_security(session, url, level):
     return True
 
 
-def brute_force(session, url):
-    pass
+def brute_force(session, url, level, username, password):
+    """Attempt to log into DVWA's Brute Force module with known credentials."""
+    s = session
+
+    if level == "low" or level == "medium":
+        r = s.get(f"{url}/vulnerabilities/brute/?username={username}&password={password}&Login=Login")
+    elif level == "high":
+        token = get_csrf_token(s, url, "vulnerabilities/brute/")
+        r = s.get(f"{url}/vulnerabilities/brute/?username={username}&password={password}&Login=Login&user_token={token}")
+    elif level == "impossible":
+        data = {
+            "username": username,
+            "password": password,
+            "Login": "Login",
+        }
+        token = get_csrf_token(s, url, "vulnerabilities/brute/", optional=True)
+        if token:
+            data["user_token"] = token
+
+        r = s.post(f"{url}/vulnerabilities/brute/", data=data)
+
+    # Verify
+    if "Welcome to the password protected area" not in r.text:  # noqa: SIM103  # pyright: ignore[reportPossiblyUnboundVariable]
+        return False
+
+    return True
 
 
 def command_injection(session, url):
@@ -260,7 +287,7 @@ def main():
     parser.add_argument("--username", help="DVWA login username", default="admin")
     parser.add_argument("--password", help="DVWA login password", default="password")
     parser.add_argument(
-        "--security", choices=["low", "medium", "high"], default="low",
+        "--security", choices=["low", "medium", "high", "impossible"], default="low",
         help="Target security level",
     )
     parser.add_argument("--modules", help="Comma-separated module names. Omit to run all.")
@@ -308,10 +335,18 @@ def main():
         pretty_print.step(f"[{name}] starting")
         start = time.time()
         try:
-            result = MODULES[name](session, args.url)
+            if name == "brute_force":
+                result = MODULES[name](session, args.url, args.security, args.username, args.password)
+            else:
+                result = MODULES[name](session, args.url)
             elapsed = time.time() - start
-            results[name] = ("OK", elapsed)
-            pretty_print.success(f"[{name}] finished ({elapsed:.2f}s)")
+
+            if result is False:
+                results[name] = ("FAILED", elapsed)
+                pretty_print.error(f"[{name}] failed")
+            else:
+                results[name] = ("OK", elapsed)
+                pretty_print.success(f"[{name}] finished ({elapsed:.2f}s)")
         except Exception as exc:
             elapsed = time.time() - start
             results[name] = ("FAILED", elapsed)
