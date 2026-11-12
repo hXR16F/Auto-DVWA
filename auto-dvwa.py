@@ -190,8 +190,8 @@ def main():
         description="Auto-DVWA — automated exploitation of DVWA vulnerability modules."
     )
     parser.add_argument("--url", help="Base URL of the DVWA instance")
-    parser.add_argument("--username", help="DVWA login username")
-    parser.add_argument("--password", help="DVWA login password")
+    parser.add_argument("--username", help="DVWA login username", default="admin")
+    parser.add_argument("--password", help="DVWA login password", default="password")
     parser.add_argument(
         "--security", choices=["low", "medium", "high"], default="low",
         help="Target security level",
