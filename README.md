@@ -25,6 +25,8 @@ From this project perspective – **Auto-DVWA automates the process of pwning ev
 - Automatic login and session handling
 - Configurable target security level (Low / Medium / High)
 - Structured, per-module exploitation coverage
+- Colored, readable terminal output with a run summary at the end
+- Select specific modules to run, or run all of them in one pass
 
 ### Module Coverage
 
@@ -74,14 +76,29 @@ pip install -r requirements.txt
 python auto_dvwa.py --url http://127.0.0.1:8080 --username admin --password password --security low
 ```
 
+> [!NOTE]
+> If you pass `--url http://localhost:8080`, Auto-DVWA rewrites it to `127.0.0.1:8080` automatically. DVWA's session cookie doesn't survive a round trip through `localhost` in Python's `requests` library, so using the IP keeps the login session working.
+
+List the available modules without running anything:
+
+```bash
+python auto_dvwa.py --list-modules
+```
+
+Run only specific modules:
+
+```bash
+python auto_dvwa.py --url http://127.0.0.1:8080 --modules sqli,xss_reflected,csrf
+```
+
 ### Options
 
 | Flag | Description |
 |------|-------------|
-| `--url` | Base URL of the DVWA instance |
-| `--username` / `--password` | DVWA login credentials |
-| `--security` | Security level: `low`, `medium`, `high` |
-| `--modules` | Comma-separated list of modules to run (e.g. `sqli,xss,csrf`). Omit to run all modules. |
+| `--url` | Base URL of the DVWA instance (required) |
+| `--username` / `--password` | DVWA login credentials (default: `admin` / `password`) |
+| `--security` | Security level: `low`, `medium`, `high` (default: `low`) |
+| `--modules` | Comma-separated list of modules to run (e.g. `sqli,xss_reflected,csrf`). Omit to run all modules. |
 | `--list-modules` | List all available module names and exit |
 
 ## Disclaimer
