@@ -282,7 +282,7 @@ def main():
     pretty_print.section("Authentication")
     pretty_print.step(f"Logging in as '{args.username}'")
     session = login(args.url, args.username, args.password)
-    pretty_print.success("Login complete")
+    pretty_print.success(f"Login complete (PHPSESSID={session.cookies['PHPSESSID']})")
 
     pretty_print.step(f"Setting security level to '{args.security}'")
     set_security(session, args.url, args.security)
