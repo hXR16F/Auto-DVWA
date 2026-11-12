@@ -18,12 +18,12 @@ DVWA helps learners understand both offensive and defensive security concepts.
 \
 From an offensive security perspective, users can learn how vulnerabilities are discovered and analyzed." — [dvwa.net](https://dvwa.net/)
 
-From this project perspective – **Auto-DVWA automates the process of pwning every vulnerable function in DVWA**.
+From this project perspective – **Auto-DVWA automates the process of pwning every vulnerable module in DVWA**.
 
 ## Features
 
 - Automatic login and session handling
-- Configurable target security level (Low / Medium / High)
+- Configurable target security level (Low / Medium / High / Impossible)
 - Structured, per-module exploitation coverage
 - Colored, readable terminal output with a run summary at the end
 - Select specific modules to run, or run all of them in one pass
@@ -32,24 +32,24 @@ From this project perspective – **Auto-DVWA automates the process of pwning ev
 
 | Module | Low | Medium | High | Impossible |
 |:--|:--:|:--:|:--:|:--:|
-| Brute Force | [x] | [x] | [x] | [x] |
-| Command Injection | [ ] | [ ] | [ ] | [ ] |
-| CSRF | [ ] | [ ] | [ ] | [ ] |
-| File Inclusion | [ ] | [ ] | [ ] | [ ] |
-| File Upload | [ ] | [ ] | [ ] | [ ] |
-| Insecure CAPTCHA | [ ] | [ ] | [ ] | [ ] |
-| SQL Injection | [ ] | [ ] | [ ] | [ ] |
-| SQL Injection (Blind) | [ ] | [ ] | [ ] | [ ] |
-| Weak Session IDs | [ ] | [ ] | [ ] | [ ] |
-| XSS (DOM) | [ ] | [ ] | [ ] | [ ] |
-| XSS (Reflected) | [ ] | [ ] | [ ] | [ ] |
-| XSS (Stored) | [ ] | [ ] | [ ] | [ ] |
-| CSP Bypass | [ ] | [ ] | [ ] | [ ] |
-| JavaScript Attacks | [ ] | [ ] | [ ] | [ ] |
-| Authorisation Bypass | [ ] | [ ] | [ ] | [ ] |
-| Open HTTP Redirect | [ ] | [ ] | [ ] | [ ] |
-| Cryptography | [ ] | [ ] | [ ] | [ ] |
-| API | [ ] | [ ] | [ ] | [ ] |
+| Brute Force | &check; | &check; | &check; | &check; |
+| Command Injection | | | | |
+| CSRF | | | | |
+| File Inclusion | | | | |
+| File Upload | | | | |
+| Insecure CAPTCHA | | | | |
+| SQL Injection | | | | |
+| SQL Injection (Blind) | | | | |
+| Weak Session IDs | | | | |
+| XSS (DOM) | | | | |
+| XSS (Reflected) | | | | |
+| XSS (Stored) | | | | |
+| CSP Bypass | | | | |
+| JavaScript Attacks | | | | |
+| Authorisation Bypass | | | | |
+| Open HTTP Redirect | | | | |
+| Cryptography | | | | |
+| API | | | | |
 
 ## Requirements
 
