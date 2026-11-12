@@ -1,0 +1,24 @@
+services:
+  db:
+    image: mariadb:10
+    environment:
+      MYSQL_ROOT_PASSWORD: dvwa
+      MYSQL_DATABASE: dvwa
+      MYSQL_USER: dvwa
+      MYSQL_PASSWORD: p@ssw0rd
+    volumes:
+      - dvwa-db:/var/lib/mysql
+    restart: unless-stopped
+
+  dvwa:
+    image: ghcr.io/digininja/dvwa:a1978a2   # https://github.com/digininja/DVWA/pkgs/container/dvwa/1405617394?tag=a1978a2
+    environment:
+      DB_SERVER: db
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - db
+    restart: unless-stopped
+
+volumes:
+  dvwa-db:
