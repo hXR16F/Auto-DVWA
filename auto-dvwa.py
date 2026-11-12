@@ -44,6 +44,45 @@ class Color:
     BRIGHT_WHITE = "\033[97m"
 
 
+class PrettyPrint:
+    def __init__(self, color=None):
+        self.color = sys.stdout.isatty() if color is None else color
+
+    def _c(self, color, text):
+        return f"{color}{text}{Color.RESET}" if self.color else text
+
+    def info(self, msg):
+        print(f"{self._c(Color.BLUE, '[•]')} {msg}")
+
+    def success(self, msg):
+        print(self._c(Color.GREEN, f"[✓] {msg}"))
+
+    def error(self, msg):
+        print(self._c(Color.RED, f"[✗] {msg}"), file=sys.stderr)
+
+    def warn(self, msg):
+        print(self._c(Color.YELLOW, f"[!] {msg}"), file=sys.stderr)
+
+    def step(self, msg):
+        print(f"{self._c(Color.CYAN, '[➜]')} {msg}")
+
+    def section(self, title):
+        line = "─" * 60
+        print(self._c(Color.BOLD + Color.CYAN, f"\n{line}\n {title}\n{line}"))
+
+
+def _init_terminal():
+    """Make unicode glyphs work on Windows consoles."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")   # type: ignore[attr-defined]
+        except (AttributeError, ValueError):
+            pass
+
+
+_init_terminal()
+pretty_print = PrettyPrint()
+
 BANNER = rf"""{Color.GREEN}{Color.BOLD}
 ▄████▄ ▄▄ ▄▄ ▄▄▄▄▄▄ ▄▄▄      ████▄  ██  ██ ██     ██ ▄████▄
 ██▄▄██ ██ ██   ██  ██▀██ ▄▄▄ ██  ██ ██▄▄██ ██ ▄█▄ ██ ██▄▄██
@@ -53,56 +92,63 @@ BANNER = rf"""{Color.GREEN}{Color.BOLD}
 {Color.RESET}{Color.DIM}          Automated DVWA Exploitation Toolkit{Color.RESET}
 """
 
-
 def banner():
     print(BANNER)
 
 
-def info(msg):
-    print(f"{Color.BLUE}[•]{Color.RESET} {msg}")
+def normalize_url(url):
+    """Use 127.0.0.1 instead of localhost and drop any trailing slash."""
+    return url.replace("://localhost", "://127.0.0.1").rstrip("/")
 
 
-def success(msg):
-    print(f"{Color.GREEN}[✓] {msg}{Color.RESET}")
-
-
-def error(msg):
-    print(f"{Color.RED}[✗] {msg}{Color.RESET}")
-
-
-def warn(msg):
-    print(f"{Color.YELLOW}[!] {msg}{Color.RESET}")
-
-
-def step(msg):
-    print(f"{Color.CYAN}[➜]{Color.RESET} {msg}")
-
-
-def section(title):
-    line = "─" * 60
-    print(f"\n{Color.BOLD}{Color.CYAN}{line}\n {title}\n{line}{Color.RESET}")
+def get_csrf_token(session, url, page):
+    """Fetch page and return its CSRF user_token."""
+    html = session.get(f"{url}/{page}").text
+    m = re.search(
+        r"name=['\"]user_token['\"]\s+value=['\"]([^'\"]+)['\"]", html
+    )
+    if not m:
+        raise RuntimeError(f"No user_token found on {page} (not logged in?)")
+    return m.group(1)
 
 
 def login(url, username, password):
     """Log into DVWA and return a session."""
     s = requests.Session()
 
-    html = s.get(f"{url}/login.php").text
-    token = re.search(r"user_token['\"]\s+value=['\"]([^'\"]+)", html).group(1)
-
     s.post(f"{url}/login.php", data={
         "username": username,
         "password": password,
         "Login": "Login",
-        "user_token": token,
+        "user_token": get_csrf_token(s, url, "login.php"),
     })
+
+    # Verify
+    r = s.get(f"{url}/index.php")
+    if r.url.rstrip("/").endswith("login.php"):
+        raise RuntimeError(
+            "Login failed: session not authenticated. "
+            f"Cookies: {s.cookies.get_dict()}"
+        )
 
     return s
 
 
 def set_security(session, url, level):
     """Set DVWA's security level: low | medium | high."""
-    pass
+    s = session
+
+    r = s.post(f"{url}/security.php", data={
+        "security": level,
+        "seclev_submit": "Submit",
+        "user_token": get_csrf_token(s, url, "security.php"),
+    })
+
+    # Verify
+    if f"Security level set to {level}" not in r.text:
+        raise RuntimeError(f"Failed to set security level to {level!r}")
+
+    return True
 
 
 def brute_force(session, url):
@@ -217,52 +263,54 @@ def main():
     banner()
 
     if args.list_modules:
-        section("Available Modules")
+        pretty_print.section("Available Modules")
         for name in MODULES:
             print(f"    {name}")
         sys.exit(0)
 
     if not args.url:
-        error("--url is required.")
+        pretty_print.error("--url is required.")
         sys.exit(1)
 
-    section("Target")
-    info(f"URL:      {args.url}")
-    info(f"User:     {args.username}")
-    info(f"Security: {args.security}")
+    args.url = normalize_url(args.url)
 
-    section("Authentication")
-    step(f"Logging in as '{args.username}'")
+    pretty_print.section("Target")
+    pretty_print.info(f"URL:      {args.url}")
+    pretty_print.info(f"User:     {args.username}")
+    pretty_print.info(f"Security: {args.security}")
+
+    pretty_print.section("Authentication")
+    pretty_print.step(f"Logging in as '{args.username}'")
     session = login(args.url, args.username, args.password)
-    success("Login complete")
+    pretty_print.success("Login complete")
 
-    step(f"Setting security level to '{args.security}'")
+    pretty_print.step(f"Setting security level to '{args.security}'")
     set_security(session, args.url, args.security)
-    success("Security level set")
+    pretty_print.success("Security level set")
 
     selected = [m.strip() for m in args.modules.split(",")] if args.modules else list(MODULES.keys())
     unknown = [m for m in selected if m not in MODULES]
     for name in unknown:
-        error(f"Unknown module: {name}")
+        pretty_print.error(f"Unknown module: {name}")
     selected = [m for m in selected if m in MODULES]
 
-    section(f"Running {len(selected)} Module(s)")
+    pretty_print.section(f"Running {len(selected)} Module(s)")
     results = {}
 
     for name in selected:
-        step(f"[{name}] starting")
+        pretty_print.step(f"[{name}] starting")
         start = time.time()
         try:
             result = MODULES[name](session, args.url)
             elapsed = time.time() - start
             results[name] = ("OK", elapsed)
-            success(f"[{name}] finished ({elapsed:.2f}s)")
+            pretty_print.success(f"[{name}] finished ({elapsed:.2f}s)")
         except Exception as exc:
             elapsed = time.time() - start
             results[name] = ("FAILED", elapsed)
-            error(f"[{name}] failed: {exc}")
+            pretty_print.error(f"[{name}] failed: {exc}")
 
-    section("Summary")
+    pretty_print.section("Summary")
     for name, (status, elapsed) in results.items():
         if status == "OK":
             color, marker = Color.GREEN, "✓"
@@ -271,10 +319,10 @@ def main():
         print(f"  {color}[{marker}] {name:<22} {status:<8} {elapsed:.2f}s{Color.RESET}")
 
     if unknown:
-        warn(f"{len(unknown)} module(s) skipped (unknown name)")
+        pretty_print.warn(f"{len(unknown)} module(s) skipped (unknown name)")
 
     print()
-    success("Run complete.")
+    pretty_print.success("Run complete.")
 
 
 if __name__ == "__main__":
