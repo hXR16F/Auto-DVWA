@@ -214,9 +214,14 @@ def command_injection(session, url, level):
         }
     elif level == "impossible":
         # Not exploitable at this level.
-        # Input is split into four parts, and each must pass is_numeric,
-        # so only digits and dots reach the shell. Shell metacharacters
-        # (; | & ` $ ( ) > <) are rejected.
+        #
+        # Why it's safe:
+        #   - Strict input format: the input is split on dots into exactly
+        #     four parts, and each part must pass is_numeric().
+        #   - Rebuilt target: the IP is reassembled from the validated parts
+        #     rather than using the raw input, so shell metacharacters
+        #     (; | & ` $ ( ) > <) never reach the command.
+        #   - Anti-CSRF token: verified on every form submission.
         #
         # Reference implementation:
         # https://github.com/digininja/DVWA/blob/master/vulnerabilities/exec/source/impossible.php
