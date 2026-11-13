@@ -33,12 +33,12 @@ From this project perspective – **Auto-DVWA automates the process of pwning ev
 | Module | Low | Medium | High | Impossible |
 |:--|:--:|:--:|:--:|:--:|
 | Brute Force | &check; | &check; | &check; | &check; |
-| Command Injection | &check; | &check; | &check; | &mdash; |
+| Command Injection | &check; | &check; | &check; | &cross; |
 | CSRF | | | | |
 | File Inclusion | | | | |
 | File Upload | | | | |
 | Insecure CAPTCHA | | | | |
-| SQL Injection | | | | |
+| SQL Injection | &check; | &check; | &check; | &cross; |
 | SQL Injection (Blind) | | | | |
 | Weak Session IDs | | | | |
 | XSS (DOM) | | | | |
