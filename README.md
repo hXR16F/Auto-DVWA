@@ -33,7 +33,7 @@ From this project perspective – **Auto-DVWA automates the process of pwning ev
 | Module | Low | Medium | High | Impossible |
 |:--|:--:|:--:|:--:|:--:|
 | Brute Force | &check; | &check; | &check; | &check; |
-| Command Injection | | | | |
+| Command Injection | &check; | &check; | &check; | &mdash; |
 | CSRF | | | | |
 | File Inclusion | | | | |
 | File Upload | | | | |
