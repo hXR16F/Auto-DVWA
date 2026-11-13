@@ -112,9 +112,7 @@ def normalize_url(url):
 def get_csrf_token(session, url, page, optional=False):
     """Fetch page and return its CSRF user_token."""
     html = session.get(f"{url}/{page}").text
-    m = re.search(
-        r"name=['\"]user_token['\"]\s+value=['\"]([^'\"]+)['\"]", html
-    )
+    m = re.search(r"name=['\"]user_token['\"]\s+value=['\"]([^'\"]+)['\"]", html)
     if not m:
         if optional:
             return None
@@ -126,19 +124,21 @@ def login(url, username, password):
     """Log into DVWA and return a session."""
     s = requests.Session()
 
-    s.post(f"{url}/login.php", data={
-        "username": username,
-        "password": password,
-        "Login": "Login",
-        "user_token": get_csrf_token(s, url, "login.php"),
-    })
+    s.post(
+        f"{url}/login.php",
+        data={
+            "username": username,
+            "password": password,
+            "Login": "Login",
+            "user_token": get_csrf_token(s, url, "login.php"),
+        },
+    )
 
     # Verify
     r = s.get(f"{url}/index.php")
     if r.url.rstrip("/").endswith("login.php"):
         raise RuntimeError(
-            "Login failed: session not authenticated. "
-            f"Cookies: {s.cookies.get_dict()}"
+            f"Login failed: session not authenticated. Cookies: {s.cookies.get_dict()}"
         )
 
     return s
@@ -148,11 +148,14 @@ def set_security(session, url, level):
     """Set DVWA's security level."""
     s = session
 
-    r = s.post(f"{url}/security.php", data={
-        "security": level,
-        "seclev_submit": "Submit",
-        "user_token": get_csrf_token(s, url, "security.php"),
-    })
+    r = s.post(
+        f"{url}/security.php",
+        data={
+            "security": level,
+            "seclev_submit": "Submit",
+            "user_token": get_csrf_token(s, url, "security.php"),
+        },
+    )
 
     # Verify
     if f"Security level set to {level}" not in r.text:
@@ -166,10 +169,14 @@ def brute_force(session, url, level, username, password):
     s = session
 
     if level == "low" or level == "medium":
-        r = s.get(f"{url}/vulnerabilities/brute/?username={username}&password={password}&Login=Login")
+        r = s.get(
+            f"{url}/vulnerabilities/brute/?username={username}&password={password}&Login=Login"
+        )
     elif level == "high":
         token = get_csrf_token(s, url, "vulnerabilities/brute/")
-        r = s.get(f"{url}/vulnerabilities/brute/?username={username}&password={password}&Login=Login&user_token={token}")
+        r = s.get(
+            f"{url}/vulnerabilities/brute/?username={username}&password={password}&Login=Login&user_token={token}"
+        )
     elif level == "impossible":
         data = {
             "username": username,
@@ -315,11 +322,17 @@ def main():
     parser.add_argument("--username", help="DVWA login username", default="admin")
     parser.add_argument("--password", help="DVWA login password", default="password")
     parser.add_argument(
-        "--security", choices=["low", "medium", "high", "impossible"], default="low",
+        "--security",
+        choices=["low", "medium", "high", "impossible"],
+        default="low",
         help="Target security level",
     )
-    parser.add_argument("--modules", help="Comma-separated module names. Omit to run all.")
-    parser.add_argument("--list-modules", action="store_true", help="List modules and exit")
+    parser.add_argument(
+        "--modules", help="Comma-separated module names. Omit to run all."
+    )
+    parser.add_argument(
+        "--list-modules", action="store_true", help="List modules and exit"
+    )
     args = parser.parse_args()
 
     pretty_print.banner()
@@ -350,7 +363,11 @@ def main():
     set_security(session, args.url, args.security)
     pretty_print.success("Security level set")
 
-    selected = [m.strip() for m in args.modules.split(",")] if args.modules else list(MODULES.keys())
+    selected = (
+        [m.strip() for m in args.modules.split(",")]
+        if args.modules
+        else list(MODULES.keys())
+    )
     unknown = [m for m in selected if m not in MODULES]
     for name in unknown:
         pretty_print.error(f"Unknown module: {name}")
@@ -364,7 +381,9 @@ def main():
         start = time.time()
         try:
             if name == "brute_force":
-                result = MODULES[name](session, args.url, args.security, args.username, args.password)
+                result = MODULES[name](
+                    session, args.url, args.security, args.username, args.password
+                )
             else:
                 result = MODULES[name](session, args.url, args.security)
             elapsed = time.time() - start
