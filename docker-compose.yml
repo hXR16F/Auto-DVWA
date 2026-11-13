@@ -8,6 +8,10 @@ services:
       MYSQL_PASSWORD: p@ssw0rd
     volumes:
       - dvwa-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
     restart: unless-stopped
 
   dvwa:
@@ -17,8 +21,20 @@ services:
     ports:
       - "127.0.0.1:8080:80"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     restart: unless-stopped
+
+  setup:
+    image: python:3-slim
+    depends_on:
+      - dvwa
+    volumes:
+      - ./scripts/auto-setup.py:/auto-setup.py:ro
+    environment:
+      BASE: http://dvwa
+    command: sh -c "pip install -q --root-user-action=ignore requests && python /auto-setup.py"
+    restart: "no"
 
 volumes:
   dvwa-db:

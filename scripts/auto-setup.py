@@ -1,26 +1,34 @@
+import os
 import re
+import time
+
 import requests
 
-BASE = "http://localhost:8080"
+BASE = os.environ.get("BASE", "http://localhost:8080")
 s = requests.Session()
-s.cookies.set("security", "impossible")
+
+
+def wait_for_dvwa(timeout=60):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            if s.get(f"{BASE}/setup.php", timeout=5).status_code == 200:
+                return
+        except requests.RequestException:
+            pass
+        time.sleep(2)
+    raise SystemExit("DVWA did not become ready in time")
+
 
 def token(path):
     html = s.get(f"{BASE}/{path}").text
     return re.search(r"user_token['\"]\s+value=['\"]([^'\"]+)", html).group(1)
 
-# Login
-r = s.post(f"{BASE}/login.php", data={
-    "username": "dvwa",
-    "password": "p@ssw0rd",
-    "Login": "Login",
-    "user_token": token("login.php"),
-})
 
-# Create / Reset Database
+wait_for_dvwa()
+
 r = s.post(f"{BASE}/setup.php", data={
     "create_db": "Create / Reset Database",
     "user_token": token("setup.php"),
 })
-
-print(r)
+print(f"Setup finished: HTTP {r.status_code}")

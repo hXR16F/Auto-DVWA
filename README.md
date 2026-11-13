@@ -58,13 +58,13 @@ From this project perspective – **Auto-DVWA automates the process of pwning ev
 
 ## Setup
 
-Auto-DVWA needs a target DVWA instance to run against. Example using Docker Compose:
+Auto-DVWA needs a target DVWA instance to run against. Example using Docker Compose (DVWA, MariaDB, and an automatic database setup step):
 
 ```bash
 docker compose up -d
 ```
 
-Once the containers are running, open `/setup.php` on your DVWA instance (e.g. `http://127.0.0.1:8080/setup.php`) and click **Create / Reset Database** to initialize it.
+Then install the Python dependencies required by `auto_dvwa.py`:
 
 ```bash
 pip install -r requirements.txt
