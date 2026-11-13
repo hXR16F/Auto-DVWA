@@ -188,9 +188,11 @@ def brute_force(session, url, level, username, password):
             data["user_token"] = token
 
         r = s.post(f"{url}/vulnerabilities/brute/", data=data)
+    else:
+        raise ValueError(f"Unknown level: {level!r}")
 
     # Verify
-    return "Welcome to the password protected area" in r.text  # pyright: ignore[reportPossiblyUnboundVariable]
+    return "Welcome to the password protected area" in r.text
 
 
 def command_injection(session, url, level):
@@ -226,8 +228,10 @@ def command_injection(session, url, level):
         # Reference implementation:
         # https://github.com/digininja/DVWA/blob/master/vulnerabilities/exec/source/impossible.php
         return False
+    else:
+        raise ValueError(f"Unknown level: {level!r}")
 
-    r = s.post(f"{url}/vulnerabilities/exec/", data=data)  # pyright: ignore[reportPossiblyUnboundVariable]
+    r = s.post(f"{url}/vulnerabilities/exec/", data=data)
 
     # Verify
     return "Pwned" in r.text
