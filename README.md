@@ -42,7 +42,7 @@ From this project perspective – **Auto-DVWA automates the process of pwning ev
 | SQL Injection (Blind) | | | | |
 | Weak Session IDs | | | | |
 | XSS (DOM) | | | | |
-| XSS (Reflected) | | | | |
+| XSS (Reflected) | &check; | &check; | &check; | &cross; |
 | XSS (Stored) | | | | |
 | CSP Bypass | | | | |
 | JavaScript Attacks | | | | |
@@ -68,6 +68,12 @@ Then install the Python dependencies required by `auto_dvwa.py`:
 
 ```bash
 pip install -r requirements.txt
+```
+
+Some modules use [Playwright](https://playwright.dev/) for browser-based testing. This is optional — it's only required if you plan to run those modules — and needs a one-time browser download:
+
+```bash
+playwright install chromium
 ```
 
 ## Usage
