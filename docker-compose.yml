@@ -15,7 +15,7 @@ services:
     restart: unless-stopped
 
   dvwa:
-    image: ghcr.io/digininja/dvwa:a1978a2   # https://github.com/digininja/DVWA/pkgs/container/dvwa/1405617394?tag=a1978a2
+    image: ghcr.io/digininja/dvwa:502ac15   # https://github.com/digininja/DVWA/pkgs/container/dvwa/1579985475?tag=502ac15
     environment:
       DB_SERVER: db
     ports:
