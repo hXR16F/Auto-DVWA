@@ -34,7 +34,7 @@ From this project perspective – **Auto-DVWA automates the process of pwning ev
 |:--|:--:|:--:|:--:|:--:|
 | Brute Force | &check; | &check; | &check; | &check; |
 | Command Injection | &check; | &check; | &check; | &cross; |
-| CSRF | | | | |
+| CSRF | &check; | &check; | &check; | &cross; |
 | File Inclusion | | | | |
 | File Upload | | | | |
 | Insecure CAPTCHA | | | | |
@@ -97,6 +97,9 @@ Run only specific modules:
 python auto_dvwa.py --url http://127.0.0.1:8080 --modules sqli,xss_reflected,csrf
 ```
 
+> [!NOTE]
+> The `csrf` module serves a fake website from the target's host on `--csrf-port` (default `8484`), changes the target account's password to `Pwned123`, verifies it with a fresh login, then restores the original password. If a run is interrupted mid-module, the password may be left as `Pwned123`.
+
 ### Options
 
 | Flag | Description |
@@ -105,6 +108,7 @@ python auto_dvwa.py --url http://127.0.0.1:8080 --modules sqli,xss_reflected,csr
 | `--username` / `--password` | DVWA login credentials (default: `admin` / `password`) |
 | `--security` | Security level: `low`, `medium`, `high`, `impossible` (default: `low`) |
 | `--modules` | Comma-separated list of modules to run (e.g. `sqli,xss_reflected,csrf`). Omit to run all modules. |
+| `--csrf-port` | Port for the fake website spawned by the `csrf` module (default: `8484`) |
 | `--list-modules` | List all available module names and exit |
 
 ## Disclaimer
