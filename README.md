@@ -15,8 +15,15 @@ It is an intentionally vulnerable web application created for cybersecurity educ
 \
 DVWA helps learners understand both offensive and defensive security concepts.
 \
-\
 From an offensive security perspective, users can learn how vulnerabilities are discovered and analyzed." — [dvwa.net](https://dvwa.net/)
+
+<p align="center">
+    <picture>
+        <img src="https://raw.githubusercontent.com/hXR16F/Auto-DVWA/refs/heads/main/assets/dvwa.png" alt="DVWA web interface">
+    </picture>
+    <br>
+    <em>DVWA web interface</em>
+</p>
 
 From this project perspective – **Auto-DVWA automates the process of pwning every vulnerable module in DVWA**.
 
