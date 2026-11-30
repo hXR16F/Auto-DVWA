@@ -2,20 +2,14 @@
 
 A Python script that automates exploitation of [DVWA](https://github.com/digininja/DVWA) vulnerabilities, end to end — login, session handling, and attacks against each vulnerability module.
 
-> [!WARNING]
-> For authorized security testing and learning only. Run this only against a DVWA instance you own and control, isolated from any network you don't fully trust (see [Setup](#setup)). Do not point this at systems you don't have explicit permission to test.
-
 ## About
 
-> "DVWA stands for Damn Vulnerable Web Application.
-\
-\
-It is an intentionally vulnerable web application created for cybersecurity education and security testing practice. The purpose of DVWA is not to provide a real service but to create a safe laboratory where users can study how vulnerabilities appear in web applications.
-\
-\
-DVWA helps learners understand both offensive and defensive security concepts.
-\
-From an offensive security perspective, users can learn how vulnerabilities are discovered and analyzed." — [dvwa.net](https://dvwa.net/)
+DVWA (Damn Vulnerable Web Application) is an intentionally vulnerable web app built for cybersecurity education — a safe space to study how vulnerabilities appear and learn both offensive and defensive security concepts. — [dvwa.net](https://dvwa.net/)
+
+From this project perspective – **Auto-DVWA automates the process of pwning every vulnerable module in DVWA**.
+
+> [!WARNING]
+> For authorized security testing and learning only. Run this only against a DVWA instance you own and control, isolated from any network you don't fully trust (see [Setup](#setup)). Do not point this at systems you don't have explicit permission to test.
 
 <p align="center">
     <picture>
@@ -24,8 +18,6 @@ From an offensive security perspective, users can learn how vulnerabilities are 
     <br>
     <em>DVWA web interface</em>
 </p>
-
-From this project perspective – **Auto-DVWA automates the process of pwning every vulnerable module in DVWA**.
 
 ## Features
 
@@ -36,6 +28,8 @@ From this project perspective – **Auto-DVWA automates the process of pwning ev
 - Select specific modules to run, or run all of them in one pass
 
 ### Module Coverage
+
+&check; Supported &nbsp;&nbsp; &cross; Not applicable at this level &nbsp;&nbsp; *(blank)* Not yet implemented
 
 | Module | Low | Medium | High | Impossible |
 |:--|:--:|:--:|:--:|:--:|
