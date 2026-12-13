@@ -40,7 +40,7 @@ From this project perspective – **Auto-DVWA automates the process of pwning ev
 | File Upload | | | | |
 | Insecure CAPTCHA | | | | |
 | SQL Injection | &check; | &check; | &check; | &cross; |
-| SQL Injection (Blind) | | | | |
+| SQL Injection (Blind) | &check; | &check; | &check; | &cross; |
 | Weak Session IDs | | | | |
 | XSS (DOM) | | | | |
 | XSS (Reflected) | &check; | &check; | &check; | &cross; |
